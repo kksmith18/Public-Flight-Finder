@@ -1,0 +1,31 @@
+name: Daily flight scan
+
+on:
+  schedule:
+    # 10:00 UTC = 6:00 AM Eastern (EDT). Drifts to 5:00 AM Eastern during EST
+    # (winter) since a single cron expression can't shift for DST.
+    - cron: "0 10 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scan
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: python scan.py
