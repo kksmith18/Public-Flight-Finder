@@ -1,6 +1,13 @@
 """One-off local test of the signup -> confirm -> unsubscribe flow. Not used
 in production; exercises app.py's routes via Flask's test client.
+
+Signup's route-validation now runs in a background thread (see app.py's
+_validate_and_create_watch) so the HTTP response doesn't block on it - this
+test polls the DB briefly afterward instead of expecting the watch to exist
+immediately.
 """
+
+import time
 
 from dotenv import load_dotenv
 
@@ -10,6 +17,20 @@ import app as app_module
 import db
 
 client = app_module.app.test_client()
+
+
+def wait_for_watch(email, timeout=60):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        with db._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM watches WHERE email = %s ORDER BY id DESC LIMIT 1", (email,)
+            ).fetchone()
+        if row:
+            return db._row_to_watch(row)
+        time.sleep(1)
+    return None
+
 
 print("--- GET / ---")
 r = client.get("/")
@@ -27,14 +48,13 @@ r = client.post(
         "website": "",
     },
 )
-print(r.status_code, "ok" if b"Check your email" in r.data else r.data[:300])
+print(r.status_code, "ok" if b"Checking your route" in r.data else r.data[:300])
 
-with db._connect() as conn:
-    row = conn.execute(
-        "SELECT * FROM watches WHERE email = %s ORDER BY id DESC LIMIT 1", ("kylescheapflighttracker@gmail.com",)
-    ).fetchone()
-watch = db._row_to_watch(row)
-print(f"watch #{watch.id}: confirmed={watch.confirmed} active={watch.active}")
+watch = wait_for_watch("kylescheapflighttracker@gmail.com")
+if watch is None:
+    print("FAILED: watch never appeared within timeout")
+else:
+    print(f"watch #{watch.id}: confirmed={watch.confirmed} active={watch.active}")
 
 print("\n--- POST /signup (bad IATA) ---")
 r = client.post(
@@ -55,7 +75,8 @@ r = client.post(
         "website": "http://spam.example",
     },
 )
-print(r.status_code, "ok (silently accepted, no watch)" if b"Check your email" in r.data else "UNEXPECTED")
+print(r.status_code, "ok (silently accepted, no watch)" if b"Checking your route" in r.data else "UNEXPECTED")
+time.sleep(2)
 with db._connect() as conn:
     row = conn.execute("SELECT * FROM watches WHERE email = %s", ("bot@example.com",)).fetchone()
 print("bot watch created:", row is not None, "(should be False)")

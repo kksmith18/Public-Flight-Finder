@@ -61,6 +61,21 @@ def send_confirmation_email(watch: Watch) -> None:
     _send(watch.email, subject, body)
 
 
+def send_validation_failed_email(email: str, origin: str, destination: str) -> None:
+    """Sent when the background route-validation search (see app.py's
+    _validate_and_create_watch) finds no flights or errors out - the
+    signup's only feedback path, since validation happens after the HTTP
+    response has already been sent."""
+    subject = f"Couldn't find flights for {origin}→{destination}"
+    body = (
+        f"We searched {origin} -> {destination} to validate your flight alert "
+        f"signup, but couldn't find any flights.\n\n"
+        f"Double-check the airport codes are correct (3-letter IATA codes, e.g. "
+        f"JFK, LAX, ORD) and try signing up again."
+    )
+    _send(email, subject, body)
+
+
 def send_deal_email(watch: Watch, deals: list[FareResult]) -> None:
     """One summary email per watch covering all its deals found this run."""
     if not deals:

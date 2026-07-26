@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Check your email{% endblock %}
 {% block content %}
-  <h1>📬 Check your email</h1>
+  <h1>🔎 Checking your route</h1>
   {% if email %}
-    <p>We sent a confirmation link to <strong>{{ email }}</strong>. Click it to start receiving alerts — nothing happens until you do.</p>
+    <p>We're searching <strong>{{ email }}</strong>'s route now — this can take up to a minute. You'll get either a confirmation link to start alerts, or a note if we couldn't find flights for those airport codes.</p>
   {% else %}
-    <p>Almost there — check your inbox for a confirmation link.</p>
+    <p>Almost there — check your inbox shortly.</p>
   {% endif %}
   <p class="muted"><a href="/">← Add another watch</a></p>
 {% endblock %}

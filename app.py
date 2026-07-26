@@ -4,6 +4,7 @@ via a GitHub Actions cron (scan.py), not from this process.
 """
 
 import re
+import threading
 from datetime import date, timedelta
 
 from dotenv import load_dotenv
@@ -13,7 +14,7 @@ load_dotenv()
 from flask import Flask, render_template, request
 
 import db
-from emailer import send_confirmation_email
+from emailer import send_confirmation_email, send_validation_failed_email
 from flights import get_cheapest_fare
 from scan import PATTERN_GENERATORS
 
@@ -47,6 +48,23 @@ def index():
     return render_template("index.html", patterns=PATTERN_LABELS, error=None, form={})
 
 
+def _validate_and_create_watch(email: str, origin: str, destination: str, target_price: int, patterns: list[str]) -> None:
+    """Runs in a background thread (see signup() below): the live route-validation
+    search can take longer than Render's ~30s request timeout, so it must not
+    block the HTTP response. Emails the outcome either way once it's done.
+    """
+    try:
+        fare = get_cheapest_fare(origin, destination, *_near_term_dates())
+    except Exception:
+        fare = None
+    if fare is None:
+        send_validation_failed_email(email, origin, destination)
+        return
+
+    watch = db.add_watch(email, origin, destination, target_price, patterns)
+    send_confirmation_email(watch)
+
+
 @app.route("/signup", methods=["POST"])
 def signup():
     form = request.form
@@ -77,15 +95,13 @@ def signup():
     except ValueError:
         return error("Target price must be a positive whole number.")
 
-    try:
-        fare = get_cheapest_fare(origin, destination, *_near_term_dates())
-    except Exception:
-        return error(f"Couldn't search {origin} → {destination}. Double-check the airport codes and try again.")
-    if fare is None:
-        return error(f"No flights found for {origin} → {destination}. Double-check the airport codes.")
-
-    watch = db.add_watch(email, origin, destination, target_price, patterns)
-    send_confirmation_email(watch)
+    # The live route-validation search runs after we've already responded -
+    # see _validate_and_create_watch's docstring for why.
+    threading.Thread(
+        target=_validate_and_create_watch,
+        args=(email, origin, destination, target_price, patterns),
+        daemon=True,
+    ).start()
     return render_template("confirm_sent.html", email=email)
 
 
