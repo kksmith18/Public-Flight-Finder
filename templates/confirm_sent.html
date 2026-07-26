@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+  <h1>📬 Check your email</h1>
+  {% if email %}
+    <p>We sent a confirmation link to <strong>{{ email }}</strong>. Click it to start receiving alerts — nothing happens until you do.</p>
+  {% else %}
+    <p>Almost there — check your inbox for a confirmation link.</p>
+  {% endif %}
+  <p class="muted"><a href="/">← Add another watch</a></p>
+{% endblock %}

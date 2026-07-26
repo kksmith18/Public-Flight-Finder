@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribed{% endblock %}
+{% block content %}
+  <h1>👋 Unsubscribed</h1>
+  <p>Stopped alerts for <strong>{{ watch.origin }} → {{ watch.destination }}</strong>.</p>
+  <p class="muted"><a href="/">Add a new watch</a></p>
+{% endblock %}

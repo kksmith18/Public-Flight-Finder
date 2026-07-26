@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Flight Deal Alerts — Sign up{% endblock %}
+{% block content %}
+  <h1>✈️ Flight Deal Alerts</h1>
+  <p class="subtitle">Get emailed when a roundtrip fare drops to your target price.</p>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/signup">
+    <div class="row">
+      <div>
+        <label for="origin">From (airport code)</label>
+        <input type="text" id="origin" name="origin" maxlength="3" placeholder="JFK" value="{{ form.get('origin', '') }}" required>
+      </div>
+      <div>
+        <label for="destination">To (airport code)</label>
+        <input type="text" id="destination" name="destination" maxlength="3" placeholder="SFO" value="{{ form.get('destination', '') }}" required>
+      </div>
+    </div>
+
+    <label for="target_price">Target price (USD roundtrip)</label>
+    <input type="number" id="target_price" name="target_price" min="1" placeholder="250" value="{{ form.get('target_price', '') }}" required>
+
+    <fieldset>
+      <legend>Trip patterns (pick at least one)</legend>
+      {% for key, label in patterns.items() %}
+        <div class="pattern-option">
+          <input type="checkbox" id="pattern_{{ key }}" name="pattern_{{ key }}" {% if form.get('pattern_' ~ key) %}checked{% endif %}>
+          <label for="pattern_{{ key }}" style="margin:0; font-weight:normal;">{{ label }}</label>
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <label for="email">Your email</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ form.get('email', '') }}" required>
+    <p class="muted">We'll send a confirmation link — alerts only start once you click it.</p>
+
+    <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off">
+
+    <button type="submit">Get alerts</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,6 @@
+fast-flights
+typing_extensions
+python-dotenv
+psycopg[binary]
+Flask
+gunicorn
