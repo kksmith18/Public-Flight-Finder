@@ -69,7 +69,10 @@ confirm/unsubscribe links in emails.
 
 Create a free Web Service on https://render.com pointed at this repo:
 - Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app`
+- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT` (Render assigns a
+  dynamic port via `$PORT` — without the explicit bind, the app starts but
+  Render can't route to it, and every request 404s with `x-render-routing:
+  no-server`)
 - Environment variables: same as `.env`, except `BASE_URL` should be the
   live Render URL (e.g. `https://your-app.onrender.com`)
 
