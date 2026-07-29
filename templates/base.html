@@ -1,100 +1,276 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Flight Deal Alerts{% endblock %}</title>
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Flight Deal Alerts{% endblock %}</title>
+<style>
+  :root {
+    --p-ink: #0A0F1A;
+    --p-navy: #1B2740;
+    --p-paper: #EFF1EA;
+    --p-amber: #EFA23D;
+    --p-sky: #4E8FBF;
+    --p-slate: #7C879A;
+
+    --bg: var(--p-paper);
+    --surface: #FFFFFF;
+    --stub: #E8E4D6;
+    --text: var(--p-ink);
+    --muted: #5B6472;
+    --accent: var(--p-amber);
+    --accent-ink: #7A4B0E;
+    --accent2: var(--p-sky);
+    --border: rgba(10,15,26,0.16);
+    --notch: var(--bg);
+    --radar-line: rgba(10,15,26,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
     :root {
-      color-scheme: light dark;
-      --bg: #f7f7f8;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --muted: #666;
-      --border: #ddd;
-      --accent: #2563eb;
-      --accent-text: #fff;
-      --error-bg: #fdecea;
-      --error-text: #b3261e;
+      --bg: var(--p-ink);
+      --surface: var(--p-navy);
+      --stub: #14203A;
+      --text: #ECEEE8;
+      --muted: #93A0B4;
+      --accent-ink: var(--p-amber);
+      --accent2: #7FC2F2;
+      --border: rgba(236,238,232,0.16);
+      --notch: var(--bg);
+      --radar-line: rgba(236,238,232,0.08);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #16171a;
-        --card: #1f2023;
-        --text: #ececec;
-        --muted: #9a9a9a;
-        --border: #333;
-        --accent: #3b82f6;
-        --accent-text: #fff;
-        --error-bg: #3a1f1f;
-        --error-text: #ff8a80;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 2rem 1rem;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      max-width: 480px;
-      width: 100%;
-    }
-    h1 { font-size: 1.4rem; margin-top: 0; }
-    p.subtitle { color: var(--muted); margin-top: -0.5rem; }
-    label { display: block; font-weight: 600; margin: 1rem 0 0.3rem; font-size: 0.9rem; }
-    input[type=text], input[type=number], input[type=email] {
-      width: 100%;
-      padding: 0.55rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-    .row { display: flex; gap: 0.75rem; }
-    .row > div { flex: 1; }
-    fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 1rem; padding: 0.75rem 1rem; }
-    legend { font-weight: 600; font-size: 0.9rem; padding: 0 0.4rem; }
-    .pattern-option { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; }
-    .pattern-option input { width: auto; }
-    .honeypot { position: absolute; left: -9999px; }
-    button {
-      margin-top: 1.5rem;
-      width: 100%;
-      padding: 0.75rem;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { opacity: 0.9; }
-    .error {
-      background: var(--error-bg);
-      color: var(--error-text);
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    a { color: var(--accent); }
-  </style>
+  }
+  :root[data-theme="dark"] {
+    --bg: var(--p-ink); --surface: var(--p-navy); --stub: #14203A; --text: #ECEEE8;
+    --muted: #93A0B4; --accent-ink: var(--p-amber); --accent2: #7FC2F2;
+    --border: rgba(236,238,232,0.16); --notch: var(--bg); --radar-line: rgba(236,238,232,0.08);
+  }
+  :root[data-theme="light"] {
+    --bg: var(--p-paper); --surface: #FFFFFF; --stub: #E8E4D6; --text: var(--p-ink);
+    --muted: #5B6472; --accent-ink: #7A4B0E; --accent2: var(--p-sky);
+    --border: rgba(10,15,26,0.16); --notch: var(--bg); --radar-line: rgba(10,15,26,0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem 4rem;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", "Consolas", monospace; }
+
+  canvas#radar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  .eyebrow {
+    position: relative; z-index: 1;
+    font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.6rem;
+  }
+  h1.headline {
+    position: relative; z-index: 1;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", "Consolas", monospace;
+    font-size: clamp(1.5rem, 4vw, 2.15rem);
+    line-height: 1.25; text-wrap: balance; max-width: 30ch; text-align: center;
+    margin: 0 0 0.5rem; letter-spacing: -0.01em;
+  }
+  p.sub {
+    position: relative; z-index: 1;
+    color: var(--muted); max-width: 42ch; text-align: center;
+    margin: 0 0 2.25rem; font-size: 0.95rem;
+  }
+
+  .ticket {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 20px 50px -25px rgba(10,15,26,0.5);
+    overflow: hidden;
+  }
+  .ticket-grid { display: grid; grid-template-columns: 1fr 180px; }
+  @media (max-width: 620px) {
+    .ticket-grid { grid-template-columns: 1fr; }
+    .perf-v { display: none; }
+  }
+
+  .main-stub { padding: 2rem 2rem 1.75rem; min-width: 0; }
+  .stub { padding: 1.75rem 1.25rem; background: var(--stub); display: flex; flex-direction: column; gap: 1rem; position: relative; }
+
+  .perf-v { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--border); }
+  .perf-v::before, .perf-v::after {
+    content: ""; position: absolute; left: -9px; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--notch); border: 1px solid var(--border);
+  }
+  .perf-v::before { top: -9px; }
+  .perf-v::after { bottom: -9px; }
+
+  label.field-label {
+    display: block; font-family: ui-monospace, monospace; font-size: 0.68rem;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    margin: 1.1rem 0 0.4rem;
+  }
+  label.field-label:first-child { margin-top: 0; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+
+  input[type=text], input[type=number], input[type=email] {
+    width: 100%; background: transparent; border: none; border-bottom: 1.5px solid var(--border);
+    padding: 0.4rem 0.1rem 0.5rem; font-family: ui-monospace, monospace; font-size: 1.05rem;
+    color: var(--text); letter-spacing: 0.02em;
+  }
+  input.iata { text-transform: uppercase; font-size: 1.5rem; letter-spacing: 0.08em; }
+  input:focus { outline: none; border-bottom-color: var(--accent2); }
+  input::placeholder { color: var(--muted); opacity: 0.55; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip-checkbox { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  label.chip {
+    font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.05em;
+    padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 999px;
+    background: transparent; color: var(--muted); cursor: pointer; user-select: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s; display: inline-block;
+  }
+  label.chip:hover { border-color: var(--accent2); }
+  .chip-checkbox:checked + label.chip { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .chip-checkbox:focus-visible + label.chip { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+  button.submit {
+    margin-top: 1.6rem; width: 100%; padding: 0.85rem;
+    background: var(--accent); color: #241505; border: none; border-radius: 6px;
+    font-family: ui-monospace, monospace; font-size: 0.82rem; letter-spacing: 0.1em;
+    text-transform: uppercase; font-weight: 700; cursor: pointer;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  button.submit:hover { filter: brightness(1.06); }
+  button.submit:active { transform: translateY(1px); }
+  button.submit:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+  button.submit:disabled { opacity: 0.6; cursor: default; }
+  .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .fineprint { margin-top: 0.9rem; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .error-box {
+    margin-bottom: 1rem; padding: 0.7rem 0.9rem; border-radius: 6px;
+    background: color-mix(in srgb, #C4432B 14%, transparent);
+    border: 1px solid color-mix(in srgb, #C4432B 45%, transparent);
+    color: #C4432B; font-size: 0.85rem;
+  }
+
+  .stub .field-label { color: var(--muted); }
+  .stub-code { font-family: ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+  .route-row { display: flex; align-items: baseline; gap: 0.4rem; }
+  .route-row .arrow { color: var(--accent2); font-size: 0.9rem; }
+  .stub-price { font-family: ui-monospace, monospace; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stub-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .stub-tag { font-family: ui-monospace, monospace; font-size: 0.62rem; letter-spacing: 0.04em; padding: 0.2rem 0.4rem; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); }
+
+  .status-row { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .status-dot.live { background: #3FA66B; box-shadow: 0 0 0 3px color-mix(in srgb, #3FA66B 25%, transparent); }
+  .status-text { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; min-height: 1em; }
+
+  .barcode {
+    height: 28px;
+    background-image: repeating-linear-gradient(90deg, var(--text) 0px, var(--text) 2px, transparent 2px, transparent 5px, var(--text) 5px, var(--text) 6px, transparent 6px, transparent 10px);
+    opacity: 0.55;
+  }
+
+  .state-panel { text-align: center; padding: 1rem 0.5rem 2.5rem; }
+  .state-icon { font-size: 2.2rem; margin-bottom: 0.75rem; }
+  .state-title { font-family: ui-monospace, monospace; font-size: 1.05rem; letter-spacing: 0.02em; margin: 0 0 0.6rem; }
+  .state-body { color: var(--muted); font-size: 0.92rem; max-width: 38ch; margin: 0 auto 1.4rem; line-height: 1.55; }
+  a.textlink { color: var(--accent2); text-decoration: none; font-size: 0.85rem; font-family: ui-monospace, monospace; letter-spacing: 0.03em; }
+  a.textlink:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+</style>
 </head>
 <body>
-  <div class="card">
-    {% block content %}{% endblock %}
-  </div>
+<canvas id="radar" aria-hidden="true"></canvas>
+
+<div class="eyebrow mono">{% block eyebrow %}PUBLIC FLIGHT TRACKER{% endblock %}</div>
+<h1 class="headline">{% block headline %}Alerts when fares actually drop.{% endblock %}</h1>
+<p class="sub">{% block subhead %}{% endblock %}</p>
+
+<div class="ticket">
+  {% block ticket_content %}{% endblock %}
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("radar");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var angle = 0;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() { canvas.width = window.innerWidth * dpr; canvas.height = window.innerHeight * dpr; }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function lineColor() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--radar-line").trim();
+    return v || "rgba(0,0,0,0.06)";
+  }
+
+  function draw() {
+    var w = canvas.width, h = canvas.height;
+    var cx = w * 0.82, cy = h * 0.08, r = Math.max(w, h) * 0.9;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = lineColor();
+    ctx.lineWidth = 1 * dpr;
+    for (var i = 1; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, (r / 4) * i, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (ctx.createConicGradient) {
+      var grad = ctx.createConicGradient(angle, cx, cy);
+      grad.addColorStop(0, lineColor().replace(/[\d.]+\)$/, "0.22)"));
+      grad.addColorStop(0.06, "rgba(0,0,0,0)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduced) angle += 0.006;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  window.__splitFlap = function (el, target, duration) {
+    duration = duration || 550;
+    var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ →012345";
+    var start = performance.now();
+    var len = target.length;
+    if (reduced) { el.textContent = target; return; }
+    function frame(now) {
+      var t = Math.min(1, (now - start) / duration);
+      var revealed = Math.floor(t * len);
+      var out = "";
+      for (var i = 0; i < len; i++) {
+        if (i < revealed) out += target[i];
+        else if (target[i] === " ") out += " ";
+        else out += CHARS[Math.floor(Math.random() * CHARS.length)];
+      }
+      el.textContent = out;
+      if (t < 1) requestAnimationFrame(frame);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(frame);
+  };
+})();
+</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

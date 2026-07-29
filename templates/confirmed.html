@@ -1,8 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Confirmed{% endblock %}
-{% block content %}
-  <h1>✅ You're all set</h1>
-  <p>Watching <strong>{{ watch.origin }} → {{ watch.destination }}</strong> for fares at or below <strong>${{ watch.target_price }}</strong>.</p>
-  <p class="muted">Patterns: {{ watch.trip_patterns | join(', ') }}</p>
-  <p class="muted">We'll email {{ watch.email }} when a deal shows up. Every deal email includes a link to stop alerts.</p>
+{% block subhead %}{% endblock %}
+{% block ticket_content %}
+  <div class="ticket-grid">
+    <div class="main-stub state-panel">
+      <div class="state-icon">✅</div>
+      <div class="state-title mono" id="statusTitle">CONFIRMED</div>
+      <p class="state-body">Watching <strong>{{ watch.origin }} → {{ watch.destination }}</strong> for fares at or below <strong>${{ watch.target_price }}</strong>. We'll email {{ watch.email }} the moment one lands — every deal email includes a link to stop alerts.</p>
+      <a href="/" class="textlink">← ADD ANOTHER WATCH</a>
+    </div>
+    <div class="perf-v"></div>
+    <div class="stub">
+      <label class="field-label">Route</label>
+      <div class="route-row">
+        <span class="stub-code">{{ watch.origin }}</span>
+        <span class="arrow mono">✈</span>
+        <span class="stub-code">{{ watch.destination }}</span>
+      </div>
+      <label class="field-label" style="margin-top:0.9rem;">Trip</label>
+      <div class="stub-tags">
+        {% for p in watch.trip_patterns %}<span class="stub-tag">{{ p.replace('_', ' → ').upper() }}</span>{% endfor %}
+      </div>
+      <div class="status-row">
+        <span class="status-dot live"></span>
+        <span class="status-text mono">WATCHING</span>
+      </div>
+      <div class="barcode"></div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__splitFlap(document.getElementById("statusTitle"), "CONFIRMED", 600);
+</script>
 {% endblock %}

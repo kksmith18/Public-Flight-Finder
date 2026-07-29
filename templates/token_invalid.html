@@ -1,7 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Link not found{% endblock %}
-{% block content %}
-  <h1>⚠️ Link not found</h1>
-  <p>That link isn't valid — it may have already been used, or copied incorrectly.</p>
-  <p class="muted"><a href="/">Back to signup</a></p>
+{% block subhead %}{% endblock %}
+{% block ticket_content %}
+  <div class="main-stub state-panel">
+    <div class="state-icon">⚠️</div>
+    <div class="state-title mono" id="statusTitle">LINK NOT FOUND</div>
+    <p class="state-body">That link isn't valid — it may already have been used, or copied incorrectly.</p>
+    <a href="/" class="textlink">BACK TO SIGNUP</a>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__splitFlap(document.getElementById("statusTitle"), "LINK NOT FOUND", 500);
+</script>
 {% endblock %}

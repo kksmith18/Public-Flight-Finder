@@ -1,42 +1,119 @@
 {% extends "base.html" %}
 {% block title %}Flight Deal Alerts — Sign up{% endblock %}
-{% block content %}
-  <h1>✈️ Flight Deal Alerts</h1>
-  <p class="subtitle">Get emailed when a roundtrip fare drops to your target price.</p>
+{% block subhead %}Pick a route, a target price, and which trip lengths you'd take — we email you the moment a real fare matches.{% endblock %}
+{% block ticket_content %}
+  <div class="ticket-grid">
+    <div class="main-stub">
+      {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
 
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post" action="/signup" id="signupForm">
+        <label class="field-label" for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ form.get('email', '') }}" autocomplete="off" required>
 
-  <form method="post" action="/signup">
-    <div class="row">
-      <div>
-        <label for="origin">From (airport code)</label>
-        <input type="text" id="origin" name="origin" maxlength="3" placeholder="JFK" value="{{ form.get('origin', '') }}" required>
-      </div>
-      <div>
-        <label for="destination">To (airport code)</label>
-        <input type="text" id="destination" name="destination" maxlength="3" placeholder="SFO" value="{{ form.get('destination', '') }}" required>
-      </div>
+        <div class="row2">
+          <div>
+            <label class="field-label" for="origin">From</label>
+            <input type="text" id="origin" name="origin" class="iata" maxlength="3" placeholder="JFK" value="{{ form.get('origin', '') }}" autocomplete="off" required>
+          </div>
+          <div>
+            <label class="field-label" for="destination">To</label>
+            <input type="text" id="destination" name="destination" class="iata" maxlength="3" placeholder="SFO" value="{{ form.get('destination', '') }}" autocomplete="off" required>
+          </div>
+        </div>
+
+        <label class="field-label" for="target_price">Target price (USD roundtrip)</label>
+        <input type="number" id="target_price" name="target_price" placeholder="250" min="1" value="{{ form.get('target_price', '') }}" autocomplete="off" required>
+
+        <label class="field-label">Trip length</label>
+        <div class="chips">
+          {% for key, label in patterns.items() %}
+            <input type="checkbox" class="chip-checkbox" id="pattern_{{ key }}" name="pattern_{{ key }}" {% if form.get('pattern_' ~ key) %}checked{% endif %}>
+            <label class="chip" for="pattern_{{ key }}">{{ label.split('(')[0].strip().upper() }}</label>
+          {% endfor %}
+        </div>
+
+        <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off">
+
+        <button type="submit" class="submit mono">Get Alerts →</button>
+        <p class="fineprint">We'll email a confirmation link first — nothing starts until you click it.</p>
+      </form>
     </div>
 
-    <label for="target_price">Target price (USD roundtrip)</label>
-    <input type="number" id="target_price" name="target_price" min="1" placeholder="250" value="{{ form.get('target_price', '') }}" required>
-
-    <fieldset>
-      <legend>Trip patterns (pick at least one)</legend>
-      {% for key, label in patterns.items() %}
-        <div class="pattern-option">
-          <input type="checkbox" id="pattern_{{ key }}" name="pattern_{{ key }}" {% if form.get('pattern_' ~ key) %}checked{% endif %}>
-          <label for="pattern_{{ key }}" style="margin:0; font-weight:normal;">{{ label }}</label>
+    <div class="perf-v"></div>
+    <div class="stub">
+      <div>
+        <label class="field-label">Route</label>
+        <div class="route-row">
+          <span class="stub-code" id="stubFrom">———</span>
+          <span class="arrow mono">✈</span>
+          <span class="stub-code" id="stubTo">———</span>
         </div>
-      {% endfor %}
-    </fieldset>
+      </div>
+      <div>
+        <label class="field-label">Target</label>
+        <div class="stub-price"><span id="stubPrice">—</span></div>
+      </div>
+      <div>
+        <label class="field-label">Trip</label>
+        <div class="stub-tags" id="stubTags"><span class="stub-tag">NONE SELECTED</span></div>
+      </div>
+      <div class="status-row">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text mono" id="statusText">READY</span>
+      </div>
+      <div class="barcode"></div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  var originEl = document.getElementById("origin");
+  var destEl = document.getElementById("destination");
+  var priceEl = document.getElementById("target_price");
+  var emailEl = document.getElementById("email");
+  var stubFrom = document.getElementById("stubFrom");
+  var stubTo = document.getElementById("stubTo");
+  var stubPrice = document.getElementById("stubPrice");
+  var stubTags = document.getElementById("stubTags");
+  var statusDot = document.getElementById("statusDot");
+  var statusText = document.getElementById("statusText");
+  var checkboxes = document.querySelectorAll(".chip-checkbox[id^='pattern_']");
 
-    <label for="email">Your email</label>
-    <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ form.get('email', '') }}" required>
-    <p class="muted">We'll send a confirmation link — alerts only start once you click it.</p>
+  function selectedLabels() {
+    var labels = [];
+    checkboxes.forEach(function (cb) {
+      if (cb.checked) {
+        var lab = document.querySelector('label[for="' + cb.id + '"]');
+        if (lab) labels.push(lab.textContent);
+      }
+    });
+    return labels;
+  }
 
-    <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off">
+  function updateStub() {
+    stubFrom.textContent = (originEl.value || "———").toUpperCase().slice(0, 3) || "———";
+    stubTo.textContent = (destEl.value || "———").toUpperCase().slice(0, 3) || "———";
+    stubPrice.textContent = priceEl.value ? ("$" + priceEl.value) : "—";
+    var labels = selectedLabels();
+    stubTags.innerHTML = labels.length
+      ? labels.map(function (l) { return '<span class="stub-tag">' + l + "</span>"; }).join("")
+      : '<span class="stub-tag">NONE SELECTED</span>';
+    var ready = originEl.value.length === 3 && destEl.value.length === 3 && priceEl.value && labels.length > 0 && emailEl.value.indexOf("@") > 0;
+    statusDot.classList.toggle("live", ready);
+    statusText.textContent = ready ? "READY" : "INCOMPLETE";
+  }
 
-    <button type="submit">Get alerts</button>
-  </form>
+  [originEl, destEl, priceEl, emailEl].forEach(function (el) { el.addEventListener("input", updateStub); });
+  checkboxes.forEach(function (cb) { cb.addEventListener("change", updateStub); });
+  updateStub();
+
+  document.getElementById("signupForm").addEventListener("submit", function () {
+    var btn = document.querySelector("button.submit");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+  });
+})();
+</script>
 {% endblock %}

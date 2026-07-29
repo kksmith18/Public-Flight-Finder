@@ -1,11 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Check your email{% endblock %}
-{% block content %}
-  <h1>🔎 Checking your route</h1>
-  {% if email %}
-    <p>We're searching <strong>{{ email }}</strong>'s route now — this can take up to a minute. You'll get either a confirmation link to start alerts, or a note if we couldn't find flights for those airport codes.</p>
-  {% else %}
-    <p>Almost there — check your inbox shortly.</p>
-  {% endif %}
-  <p class="muted"><a href="/">← Add another watch</a></p>
+{% block title %}Checking your route{% endblock %}
+{% block subhead %}{% endblock %}
+{% block ticket_content %}
+  <div class="main-stub state-panel">
+    <div class="state-icon">🛰️</div>
+    <div class="state-title mono" id="statusTitle">SEARCHING…</div>
+    {% if email %}
+      <p class="state-body">We're searching your route now for <strong>{{ email }}</strong> — this can take up to a minute. You'll get either a confirmation link to start alerts, or a note if we couldn't find flights for those airport codes.</p>
+    {% else %}
+      <p class="state-body">Almost there — check your inbox shortly.</p>
+    {% endif %}
+    <a href="/" class="textlink">← ADD ANOTHER WATCH</a>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.__splitFlap(document.getElementById("statusTitle"), "SEARCHING…", 700);
+</script>
 {% endblock %}
